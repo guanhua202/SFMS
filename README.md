@@ -1,5 +1,5 @@
 # Swiss file management system (Release Notes EN 🇺🇸)
-#### Basic commands:
+#### Basic functionality:
   - ✅ Work with JSON
   - ✅ Work with CSV
   - ✅ Work with ZIP
