@@ -47,6 +47,7 @@ def json_file(filename):
 		else:
 			with open(filename, 'w') as json_f:
 				json.dump(py_object, json_f, indent=3)
+			print('Новый объект записан.')
 
 def csv_file(filename):
 	delimiter = input('Укажите разделитель: ')
@@ -161,50 +162,70 @@ def zip_file(filename):
 				break
 
 		elif zip_mode == 2:
-			newdir = input('Название новой папки с архивом: ')
+			new_dir = input('Название новой папки с архивом: ')
 			with zipfile.ZipFile(filename) as zip_f:
-				os.mkdir(newdir)
-				zip_f.extractall(newdir)
+				os.mkdir(new_dir)
+				zip_f.extractall(new_dir)
 
 	elif zip_mode == 3:
-		newarchive = input('Название нового zip-архива: ')
-		with zipfile.ZipFile(newarchive, 'a') as zip_f:
-
-			for file in os.listdir():
-				print(file)
-				select = int(input('Введите 1, чтобы выбрать файл выше для архивации (или 2, чтобы продолжить): '))
-
-				if select == 1:
-					zip_f.write(file)
-
-					break
+		new_zip = input('Название нового zip-архива: ')
+		try:
+			with open(new_zip, 'x'):
+				pass
+		except FileExistsError:
+			print('Файл уже существует.')
+		else:
+			with zipfile.ZipFile(new_zip, 'w') as zip_f:
+	
+				for file in os.listdir():
+					print(file)
+					select = int(input('Введите 1, чтобы выбрать файл выше для архивации (или 2, чтобы продолжить): '))
+	
+					if select == 1:
+						zip_f.write(file)
+	
+						break
 
 def pickle_file(filename):
 	print('-----------Работа с Pickle--------------')
 	print('1. Прочитать содержимое (десериализация)')
-	print('2. Записать объект (сериализация)')
+	print('2. Создать новый pickle файл и записать объект (сериализация)')
 	print('----------------------------------------')
 
-	pickle_mode = int(input('Выберите режим работы: '))
-
-	if pickle_mode == 1:
-		with open(filename, 'rb') as pickle_f:
-			while True:
-				try:
-					data = pickle.load(pickle_f)
-					print(data)
-				except EOFError:
-					break
-				
-	elif pickle_mode == 2:	
-		try:
+	try:
+		pickle_mode = int(input('Выберите режим работы: '))
+	except ValueError:
+		print('Для выбора режима используйте цифры.')
+	else:
+		if pickle_mode == 1:
+			with open(filename, 'rb') as pickle_f:
+				while True:
+					try:
+						data = pickle.load(pickle_f)
+					except EOFError:
+						break
+					else:
+						print(data)
+					
+		elif pickle_mode == 2:
 			json_text = input("Введите json-объект: ")
-			py_object = json.loads(json_text)
-		except json.decoder.JSONDecodeError:
-			print(f'Ошибка! В json-объекте ключ всегда равен строке, нет кортежей, и всё исключительно в двойных кавычках')
-		else:
-			with open(input('Название нового pickle-файла (с расширением): '), 'ab') as pickle_f:
-				pickle.dump(py_object, pickle_f)
+			
+			try:
+				py_object = json.loads(json_text)
+			except json.decoder.JSONDecodeError:
+				print(f'Ошибка! В json-объекте ключ всегда равен строке, нет кортежей, и всё исключительно в двойных кавычках')
+			else:
+				new_pkl = input('Название нового pickle-файла (с расширением): ')
+				
+				try:
+					with open(new_pkl, 'x'):
+						pass
+				except FileExistsError:
+					print('Файл уже существует.')
+				else:	
+					with open(new_pkl, 'wb') as pickle_f:
+						pickle.dump(py_object, pickle_f)
+					print('Объект создан и записан.')
 
 modes = {
 			1: json_file,
@@ -215,7 +236,10 @@ modes = {
 
 filename = input("Название файла: ")
 
-if filename in os.listdir():
-	modes[mode](filename)
+try:
+	with open(filename):
+		pass
+except FileNotFoundError:
+	print('Файл не найден.')
 else:
-	print('Нет такого файла!')
+	modes[mode](filename)
